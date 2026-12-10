@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Authors>Ilya Rudenka</Authors>
     <Copyright>(c) 2024 Ilya Rudenka</Copyright>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>$(AssemblyName)</RootNamespace>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -13,10 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FlatValidator" Version="3.1.2" />
-    <PackageReference Include="FlatValidator.DependencyInjection" Version="3.1.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.9" />
-    <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="10.0.9" />
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
+    <PackageReference Include="FlatValidator" Version="4.0.0" />
+    <PackageReference Include="FlatValidator.DependencyInjection" Version="4.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="11.0.1" />
     <PackageReference Include="Scrutor" Version="7.0.0" />
   </ItemGroup>
 
