@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="FlatValidator" Version="4.0.0" />
-    <PackageReference Include="FlatValidator.DependencyInjection" Version="3.1.2" />
+    <PackageReference Include="FlatValidator.DependencyInjection" Version="4.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
   </ItemGroup>
 
