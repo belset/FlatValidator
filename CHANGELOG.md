@@ -4,6 +4,9 @@
 - Exception on first error.
 - Specific ValidationFuncs (?).
 
+### 4.0.0 - 2026-12-10
+- .NET 11 supported
+
 ### 3.1.2 - 2026-07-10
 - format of the validation result updated
 - performance improved
