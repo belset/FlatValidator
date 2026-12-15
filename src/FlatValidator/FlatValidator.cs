@@ -11,7 +11,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 {
     #region Members
 
-    private int semaphoreState = 0; // Allowed==0, Raised==1
+    private static readonly TaskCompletionSource BusySentinel = new();
+    private TaskCompletionSource? _tcs;
+
     private FlatValidatorRules<TModel> rules = new();
 
     /// <summary>
@@ -23,9 +25,7 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region When methods
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void When(Func<TModel, bool> conditions, Action<TModel> @then, Action<TModel> @else = null!)
-    //=> rules.Add(RuleType.WhenSynch, conditions, @then, @else, null!, null!, null!, null!, null!);
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WhenSynch,
@@ -41,9 +41,7 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void When(Func<TModel, ValueTask<bool>> conditions, Action<TModel> @then, Action<TModel> @else = null!)
-    //=> rules.Add(RuleType.WhenAsync, conditions, @then, @else, null!, null!, null!, null!, null!);
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WhenAsync,
@@ -59,10 +57,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void When(Func<TModel, CancellationToken, ValueTask<bool>> conditions,
                             Action<TModel, CancellationToken> @then, Action<TModel, CancellationToken> @else = null!)
-    //=> rules.Add(RuleType.WhenCancelledAsync, conditions, @then, @else, null!, null!, null!, null!, null!);
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WhenCancelledAsync,
@@ -82,9 +78,7 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Constant Error
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
-    public void Error<T1>(Func<TModel, string> error, Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.ErrorConst, null!, null!, null!, error, null!, memberSelector, null!, null!);
+    public void Error<T1>(Func<TModel, string> error, Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorConst,
@@ -100,11 +94,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void Error<T1, T2>(Func<TModel, string> error,
                                 Expression<Func<TModel, T1>> memberSelector1,
-                                Expression<Func<TModel, T2>> memberSelector2)
-    //=> rules.Add(RuleType.ErrorConst, null!, null!, null!, error, null!, memberSelector1, memberSelector2, null!);
+                                Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
 
         var rule = new Rule<TModel>(
@@ -121,12 +113,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void Error<T1, T2, T3>(Func<TModel, string> error,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //=> rules.Add(RuleType.ErrorConst, null!, null!, null!, error, null!, memberSelector1, memberSelector2, memberSelector3);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorConst,
@@ -142,9 +132,7 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
-    public void Error<T1>(string errorMessage, Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.ErrorConst, null!, null!, null!, null!, errorMessage, memberSelector, null!, null!);
+    public void Error<T1>(string errorMessage, Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorConst,
@@ -160,9 +148,7 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
-    public void Error<T1, T2>(string errorMessage, Expression<Func<TModel, T1>> memberSelector1, Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ErrorConst, null!, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, null!);
+    public void Error<T1, T2>(string errorMessage, Expression<Func<TModel, T1>> memberSelector1, Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorConst,
@@ -178,9 +164,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
-    public void Error<T1, T2, T3>(string errorMessage, Expression<Func<TModel, T1>> memberSelector1, Expression<Func<TModel, T2>> memberSelector2, Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorConst, null!, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, memberSelector3);
+    public void Error<T1, T2, T3>(string errorMessage, 
+                                  Expression<Func<TModel, T1>> memberSelector1, 
+                                  Expression<Func<TModel, T2>> memberSelector2, 
+                                  Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorConst,
@@ -200,10 +187,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Synchronous ErrorIf
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1>(Func<TModel, bool> conditions, Func<TModel, string> error,
-                                    Expression<Func<TModel, T1>> memberSelector)
-    //  => rules.Add(RuleType.ErrorSynch, conditions, null!, null!, error, null!, memberSelector1.Body, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorSynch,
@@ -219,11 +204,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1, T2>(Func<TModel, bool> conditions, Func<TModel, string> error,
                                     Expression<Func<TModel, T1>> memberSelector1,
-                                    Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ErrorSynch, conditions, null!, null!, error, null!, memberSelector1.Body, memberSelector2.Body, null!);
+                                    Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorSynch,
@@ -239,12 +222,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1, T2, T3>(Func<TModel, bool> conditions, Func<TModel, string> error,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorSynch, conditions, null!, null!, error, null!, memberSelector1.Body, memberSelector2.Body, memberSelector3.Body);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorSynch,
@@ -261,10 +242,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1>(Func<TModel, bool> conditions, string errorMessage, 
-                                    Expression<Func<TModel, T1>> memberSelector)
-    //  => rules.Add(RuleType.ErrorSynch, conditions, null!, null!, null!, errorMessage, memberSelector.Body, null!, null!);
+                                    Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorSynch,
@@ -280,11 +259,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1, T2>(Func<TModel, bool> conditions, string errorMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
-                                    Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ErrorSynch, conditions, null!, null!, null!, errorMessage, memberSelector1.Body, memberSelector2.Body, null!);
+                                    Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorSynch,
@@ -300,12 +277,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1, T2, T3>(Func<TModel, bool> conditions, string errorMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorSynch, conditions, null!, null!, null!, errorMessage, memberSelector1.Body, memberSelector2.Body, memberSelector3.Body);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorSynch,
@@ -325,10 +300,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Asynchronous ErrorIf
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ErrorIf<T1>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> error, 
-                                 Expression<Func<TModel, T1>> memberSelector)
-    //  => rules.Add(RuleType.ErrorAsync, conditions, null!, null!, error, null!, memberSelector, null!, null!);
+                                 Expression<Func<TModel, T1>> memberSelector) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorAsync,
@@ -344,11 +317,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ErrorIf<T1,T2>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> error,
                                Expression<Func<TModel, T1>> memberSelector1,
-                               Expression<Func<TModel, T2>> memberSelector2)
-    //=> rules.Add(RuleType.ErrorAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, null!);
+                               Expression<Func<TModel, T2>> memberSelector2) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorAsync,
@@ -364,12 +335,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ErrorIf<T1,T2,T3>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> error,
                                   Expression<Func<TModel, T1>> memberSelector1,
                                   Expression<Func<TModel, T2>> memberSelector2,
-                                  Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, memberSelector3);
+                                  Expression<Func<TModel, T3>> memberSelector3) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorAsync,
@@ -386,10 +355,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1>(Func<TModel, ValueTask<bool>> conditions, string errorMessage, 
-                            Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.ErrorAsync, conditions, null!, null!, null!, errorMessage, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorAsync,
@@ -405,11 +372,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1, T2>(Func<TModel, ValueTask<bool>> conditions, string errorMessage,
                                 Expression<Func<TModel, T1>> memberSelector1,
-                                Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ErrorAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, null!);
+                                Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorAsync,
@@ -425,12 +390,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ErrorIf<T1, T2, T3>(Func<TModel, ValueTask<bool>> conditions, string errorMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, memberSelector3);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorAsync,
@@ -449,10 +412,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     #endregion // Asynchronous ErrorIf
 
     #region Asynchronous ErrorIf with Cancellation
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ErrorIf<T1>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, Func<TModel, string> error,
-                               Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.ErrorCancelledAsync, conditions, null!, null!, error, null!, memberSelector, null!, null!);
+                               Expression<Func<TModel, T1>> memberSelector) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorCancelledAsync,
@@ -468,11 +429,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ErrorIf<T1,T2>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, Func<TModel, string> error, 
                                Expression<Func<TModel, T1>> memberSelector1,
-                               Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ErrorCancelledAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, null!);
+                               Expression<Func<TModel, T2>> memberSelector2) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorCancelledAsync,
@@ -488,12 +447,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ErrorIf<T1,T2,T3>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, Func<TModel, string> error,
                                   Expression<Func<TModel, T1>> memberSelector1,
                                   Expression<Func<TModel, T2>> memberSelector2,
-                                  Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorCancelledAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, memberSelector3);
+                                  Expression<Func<TModel, T3>> memberSelector3) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorCancelledAsync,
@@ -510,10 +467,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ErrorIf<T1>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, string errorMessage,
-                            Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.ErrorCancelledAsync, conditions, null!, null!, null!, errorMessage, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorCancelledAsync,
@@ -529,11 +484,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ErrorIf<T1, T2>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, string errorMessage,
                                 Expression<Func<TModel, T1>> memberSelector1,
-                                Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ErrorCancelledAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, null!);
+                                Expression<Func<TModel, T2>> memberSelector2) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorCancelledAsync,
@@ -549,12 +502,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ErrorIf<T1, T2, T3>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, string errorMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ErrorCancelledAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, memberSelector3);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ErrorCancelledAsync,
@@ -574,10 +525,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Synchronous ValidIf
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ValidIf<T1>(Func<TModel, bool> conditions, Func<TModel, string> error, 
-                                    Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.ValidSynch, conditions, null!, null!, error, null!, memberSelector.Body, null!, null!);
+                                    Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidSynch,
@@ -593,11 +542,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ValidIf<T1,T2>(Func<TModel, bool> conditions, Func<TModel, string> error,
                                     Expression<Func<TModel, T1>> memberSelector1,
-                                    Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ValidSynch, conditions, null!, null!, error, null!, memberSelector1.Body, memberSelector2.Body, null!);
+                                    Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidSynch,
@@ -613,12 +560,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ValidIf<T1,T2,T3>(Func<TModel, bool> conditions, Func<TModel, string> error,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ValidSynch, conditions, null!, null!, error, null!, memberSelector1.Body, memberSelector2.Body, memberSelector3.Body);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidSynch,
@@ -635,10 +580,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ValidIf<T1>(Func<TModel, bool> conditions, string errorMessage,
-                                    Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.ValidSynch, conditions, null!, null!, null!, errorMessage, memberSelector.Body, null!, null!);
+                                    Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidSynch,
@@ -654,11 +597,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ValidIf<T1, T2>(Func<TModel, bool> conditions, string errorMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
-                                    Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ValidSynch, conditions, null!, null!, null!, errorMessage, memberSelector1.Body, memberSelector2.Body, null!);
+                                    Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidSynch,
@@ -674,12 +615,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void ValidIf<T1, T2, T3>(Func<TModel, bool> conditions, string errorMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ValidSynch, conditions, null!, null!, null!, errorMessage, memberSelector1.Body, memberSelector2.Body, memberSelector3.Body);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidSynch,
@@ -699,10 +638,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Asynchronous ValidIf
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ValidIf<T1>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> error,
-                            Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.ValidAsync, conditions, null!, null!, error, null!, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidAsync,
@@ -718,11 +655,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ValidIf<T1,T2>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> error,
                                Expression<Func<TModel, T1>> memberSelector1,
-                               Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ValidAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, null!);
+                               Expression<Func<TModel, T2>> memberSelector2) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidAsync,
@@ -738,12 +673,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ValidIf<T1,T2,T3>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> error,
                                Expression<Func<TModel, T1>> memberSelector1,
                                Expression<Func<TModel, T2>> memberSelector2,
-                               Expression<Func<TModel, T3>> memberSelector3)
-    //   => rules.Add(RuleType.ValidAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, memberSelector3);
+                               Expression<Func<TModel, T3>> memberSelector3) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidAsync,
@@ -760,10 +693,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ValidIf<T1>(Func<TModel, ValueTask<bool>> conditions, string errorMessage,
-                            Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.ValidAsync, conditions, null!, null!, null!, errorMessage, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidAsync,
@@ -779,12 +710,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
     
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ValidIf<T1, T2>(Func<TModel, ValueTask<bool>> conditions, string errorMessage,
                             Expression<Func<TModel, T1>> memberSelector1,
-                            Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ValidAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, null!);
+                            Expression<Func<TModel, T2>> memberSelector2) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidAsync,
@@ -800,12 +728,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void ValidIf<T1, T2, T3>(Func<TModel, ValueTask<bool>> conditions, string errorMessage,
                                   Expression<Func<TModel, T1>> memberSelector1,
                                   Expression<Func<TModel, T2>> memberSelector2,
-                                  Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ValidAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, memberSelector3);
+                                  Expression<Func<TModel, T3>> memberSelector3) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidAsync,
@@ -825,10 +751,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Asynchronous ValidIf with Cancellation
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ValidIf<T1>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, Func<TModel, string> error,
-                            Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.ValidCancelledAsync, conditions, null!, null!, error, null!, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidCancelledAsync,
@@ -844,11 +768,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ValidIf<T1,T2>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, Func<TModel, string> error,
                                Expression<Func<TModel, T1>> memberSelector1,
-                               Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ValidCancelledAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, null!);
+                               Expression<Func<TModel, T2>> memberSelector2) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidCancelledAsync,
@@ -864,12 +786,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ValidIf<T1,T2,T3>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, Func<TModel, string> error,
                                   Expression<Func<TModel, T1>> memberSelector1,
                                   Expression<Func<TModel, T2>> memberSelector2,
-                                  Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ValidCancelledAsync, conditions, null!, null!, error, null!, memberSelector1, memberSelector2, memberSelector3);
+                                  Expression<Func<TModel, T3>> memberSelector3) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidCancelledAsync,
@@ -886,10 +806,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ValidIf<T1>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, string errorMessage,
-                            Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.ValidCancelledAsync, conditions, null!, null!, null!, errorMessage, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidCancelledAsync,
@@ -905,11 +823,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ValidIf<T1, T2>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, string errorMessage,
                             Expression<Func<TModel, T1>> memberSelector1,
-                            Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.ValidCancelledAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, null!);
+                            Expression<Func<TModel, T2>> memberSelector2) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidCancelledAsync,
@@ -925,12 +841,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async with CancellationToken
     public void ValidIf<T1, T2, T3>(Func<TModel, CancellationToken, ValueTask<bool>> conditions, string errorMessage,
                                   Expression<Func<TModel, T1>> memberSelector1,
                                   Expression<Func<TModel, T2>> memberSelector2,
-                                  Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.ValidCancelledAsync, conditions, null!, null!, null!, errorMessage, memberSelector1, memberSelector2, memberSelector3);
+                                  Expression<Func<TModel, T3>> memberSelector3) // Async with CancellationToken
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.ValidCancelledAsync,
@@ -950,10 +864,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Synchronous WarnigIf
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1>(Func<TModel, bool> conditions, Func<TModel, string> warning,
-                                    Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.WarningSynch, conditions, null!, null!, warning, null!, memberSelector.Body, null!, null!);
+                                    Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningSynch,
@@ -969,11 +881,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1, T2>(Func<TModel, bool> conditions, Func<TModel, string> warning,
                                     Expression<Func<TModel, T1>> memberSelector1,
-                                    Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.WarningSynch, conditions, null!, null!, warning, null!, memberSelector1.Body, memberSelector2.Body, null!);
+                                    Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningSynch,
@@ -989,12 +899,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1, T2, T3>(Func<TModel, bool> conditions, Func<TModel, string> warning,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.WarningSynch, conditions, null!, null!, warning, null!, memberSelector1.Body, memberSelector2.Body, memberSelector3.Body);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningSynch,
@@ -1011,10 +919,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1>(Func<TModel, bool> conditions, string warningMessage,
-                                    Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.WarningSynch, conditions, null!, null!, null!, warningMessage, memberSelector.Body, null!, null!);
+                                    Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningSynch,
@@ -1030,11 +936,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1, T2>(Func<TModel, bool> conditions, string warningMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
-                                    Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.WarningSynch, conditions, null!, null!, null!, warningMessage, memberSelector1.Body, memberSelector2.Body, null!);
+                                    Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningSynch,
@@ -1050,12 +954,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1, T2, T3>(Func<TModel, bool> conditions, string warningMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.WarningSynch, conditions, null!, null!, null!, warningMessage, memberSelector1.Body, memberSelector2.Body, memberSelector3.Body);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningSynch,
@@ -1075,10 +977,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
 
     #region Asynchronous WarningIf
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void WarningIf<T1>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> warning,
-                                 Expression<Func<TModel, T1>> memberSelector)
-    //=> rules.Add(RuleType.WarningAsync, conditions, null!, null!, warning, null!, memberSelector, null!, null!);
+                                 Expression<Func<TModel, T1>> memberSelector) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningAsync,
@@ -1094,11 +994,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void WarningIf<T1, T2>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> warning,
                                Expression<Func<TModel, T1>> memberSelector1,
-                               Expression<Func<TModel, T2>> memberSelector2)
-    //=> rules.Add(RuleType.WarningAsync, conditions, null!, null!, warning, null!, memberSelector1, memberSelector2, null!);
+                               Expression<Func<TModel, T2>> memberSelector2) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningAsync,
@@ -1114,12 +1012,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Async
     public void WarningIf<T1, T2, T3>(Func<TModel, ValueTask<bool>> conditions, Func<TModel, string> warning,
                                   Expression<Func<TModel, T1>> memberSelector1,
                                   Expression<Func<TModel, T2>> memberSelector2,
-                                  Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.WarningAsync, conditions, null!, null!, warning, null!, memberSelector1, memberSelector2, memberSelector3);
+                                  Expression<Func<TModel, T3>> memberSelector3) // Async
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningAsync,
@@ -1136,10 +1032,8 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     }
 
     //
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1>(Func<TModel, ValueTask<bool>> conditions, string warningMessage,
-                            Expression<Func<TModel, T1>> memberSelector)
-    //    => rules.Add(RuleType.WarningAsync, conditions, null!, null!, null!, warningMessage, memberSelector, null!, null!);
+                            Expression<Func<TModel, T1>> memberSelector) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningAsync,
@@ -1155,11 +1049,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1, T2>(Func<TModel, ValueTask<bool>> conditions, string warningMessage,
                                 Expression<Func<TModel, T1>> memberSelector1,
-                                Expression<Func<TModel, T2>> memberSelector2)
-    //    => rules.Add(RuleType.WarningAsync, conditions, null!, null!, null!, warningMessage, memberSelector1, memberSelector2, null!);
+                                Expression<Func<TModel, T2>> memberSelector2) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningAsync,
@@ -1175,12 +1067,10 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         rules.Add(in rule);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] // Synch
     public void WarningIf<T1, T2, T3>(Func<TModel, ValueTask<bool>> conditions, string warningMessage,
                                     Expression<Func<TModel, T1>> memberSelector1,
                                     Expression<Func<TModel, T2>> memberSelector2,
-                                    Expression<Func<TModel, T3>> memberSelector3)
-    //    => rules.Add(RuleType.WarningAsync, conditions, null!, null!, null!, warningMessage, memberSelector1, memberSelector2, memberSelector3);
+                                    Expression<Func<TModel, T3>> memberSelector3) // Synch
     {
         var rule = new Rule<TModel>(
             ruleType: RuleType.WarningAsync,
@@ -1247,9 +1137,9 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
     /// <returns>A ValidationResult instance may contain some validation failures.</returns>
     public async ValueTask<FlatValidationResult> ValidateAsync(TModel model, TimeSpan timeout, CancellationToken cancellation = default)
     {
-        if (!SpinWait.SpinUntil(() => Interlocked.CompareExchange(ref semaphoreState, 1, 0) == 1, timeout))
+        if (Interlocked.CompareExchange(ref _tcs, BusySentinel, null) is not null)
         {
-            throw new TimeoutException();
+            await WaitAsync(timeout, cancellation);
         }
         cancellation.ThrowIfCancellationRequested();
 
@@ -1267,7 +1157,11 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
         finally
         {
             rules.RestoreSnapshot(/* in */ snapshot);
-            Interlocked.Exchange(ref semaphoreState, 0);
+
+            if (Interlocked.Exchange(ref _tcs, null) is { } tcs && !ReferenceEquals(tcs, BusySentinel))
+            {
+                tcs.TrySetResult();
+            }
         }
 
         async ValueTask ProcessRules(int fromIndex, int toIndex, FlatValidationResult validationResult)
@@ -1433,6 +1327,32 @@ public class FlatValidator<TModel> : IFlatValidator<TModel>
             }
         }
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private async ValueTask WaitAsync(TimeSpan timeout, CancellationToken cancellation)
+    {
+        while (!cancellation.IsCancellationRequested)
+        {
+            var tcs = Volatile.Read(ref _tcs);
+            if (tcs is null)
+            {
+                if (Interlocked.CompareExchange(ref _tcs, BusySentinel, null) is null)
+                    return;
+            }
+            else if (ReferenceEquals(tcs, BusySentinel))
+            {
+                var newTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                if (ReferenceEquals(Interlocked.CompareExchange(ref _tcs, newTcs, BusySentinel), BusySentinel))
+                {
+                    await newTcs.Task.WaitAsync(timeout, cancellation);
+                }
+            }
+            else
+            {
+                await tcs.Task.WaitAsync(timeout, cancellation);
+            }
+        }
+    }
     #endregion // Validate methods
 }
 
@@ -1442,13 +1362,13 @@ public static partial class FlatValidator
     public static FlatValidationResult Validate<TModel>(in TModel model, Action<FlatValidator<TModel>> action)
     {
         var validator = new FlatValidator<TModel>();
-        validator.When(static (_) => true, m => action(validator));
+        action(validator);
         return validator.Validate(model);
     }
     public static ValueTask<FlatValidationResult> ValidateAsync<TModel>(in TModel model, Action<FlatValidator<TModel>> action, CancellationToken cancellationToken = default)
     {
         var validator = new FlatValidator<TModel>();
-        validator.When(static (_) => true, m => action(validator));
+        action(validator);
         return validator.ValidateAsync(model, cancellationToken);
     }
     #endregion // Static inline validation methods

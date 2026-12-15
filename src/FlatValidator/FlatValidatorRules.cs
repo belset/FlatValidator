@@ -49,7 +49,7 @@ internal readonly struct Rule<TModel>(
     internal readonly Expression MemberSelector3 = memberSelector3;
 }
 
-internal struct FlatValidatorRules<TModel>
+internal class FlatValidatorRules<TModel>
 {
     #region Nested classes
     internal readonly struct Snapshot(int count) 
@@ -89,36 +89,10 @@ internal struct FlatValidatorRules<TModel>
         rules[count++] = rule;
     }
 
-    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
-    //internal void Add(
-    //    RuleType ruleType,
-    //    Delegate conditions,
-    //    Delegate whenThen,
-    //    Delegate whenElse,
-    //    Func<TModel, string> errorFunc,
-    //    string errorMessage,
-    //    Expression memberSelector1,
-    //    Expression memberSelector2,
-    //    Expression memberSelector3)
-    //{
-    //    if (count == rules.Length)
-    //        Array.Resize(ref rules, rules.Length + (rules.Length >> 2) + 4);
-
-    //    rules[count++] = new Rule<TModel>(
-    //        ruleType,
-    //        conditions,
-    //        whenThen,
-    //        whenElse,
-    //        errorFunc,
-    //        errorMessage,
-    //        memberSelector1,
-    //        memberSelector2,
-    //        memberSelector3);
-    //}
-
-    internal readonly Snapshot MakeSnapshot() => new(count);
+    internal Snapshot MakeSnapshot() => new(count);
     internal void RestoreSnapshot(in Snapshot snapshot)
     {
+        Array.Clear(rules, snapshot.Count, count - snapshot.Count);
         count = snapshot.Count;
     }
 
