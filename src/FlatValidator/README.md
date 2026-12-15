@@ -2,7 +2,7 @@
 
 ## Quick examples
 
-In general, there are two simple ways to validate custom data with the `FlatValidator`.
+There are several simple ways to validate custom data with htlp of the `FlatValidator`.
 
 ### 1. Inline mode
 

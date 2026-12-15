@@ -4,6 +4,9 @@
 - Exception on first error.
 - Specific ValidationFuncs (?).
 
+### 4.1.0 - 2026-12-15
+- Decrease CPU usage in case of singleton registration
+
 ### 4.0.0 - 2026-12-10
 - .NET 11 supported
 
@@ -11,7 +14,6 @@
 - format of the validation result updated
 - performance improved
 - benchmark updated
-
 
 ### 3.1.1 - 2026-04-06
 - performance improved
