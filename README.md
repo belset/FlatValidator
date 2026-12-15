@@ -10,7 +10,7 @@ The `FlatValidator` is a validation library for .NET that delivers an high perfo
 
 ## Quick examples
 
-In general, there are two simple ways to validate custom data with the `FlatValidator`.
+There are several simple ways to validate custom data with the `FlatValidator`.
 
 ### 1. Inline mode
 
