@@ -165,7 +165,7 @@ public class MultithreadTests
         {
             ErrorIf(m =>
             {
-                Task.Delay(Random.Shared.Next(2));
+                Task.Yield().GetAwaiter().GetResult();
                 return true;
 
             }, "Something wrong.", model => model.Id);
@@ -178,7 +178,7 @@ public class MultithreadTests
         {
             ErrorIf(async m =>
             {
-                await Task.Delay(Random.Shared.Next(2));
+                await Task.Yield();
                 return true;
 
             }, "Something wrong.", model => model.Id);
@@ -192,8 +192,8 @@ public class MultithreadTests
 
         var syncConditionsValidator = new Sync_Conditions_Validator();
         var asyncConditionsValidator = new Async_Conditions_Validator();
-        var options = new ParallelOptions() { MaxDegreeOfParallelism = 10 };
-        Parallel.ForEach(Enumerable.Range(1, 10000), options, _ =>
+        var options = new ParallelOptions() { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount) };
+        Parallel.ForEach(Enumerable.Range(1, 100000), options, _ =>
         {
             try
             {
@@ -214,8 +214,8 @@ public class MultithreadTests
 
         var syncConditionsValidator = new Sync_Conditions_Validator();
         var asyncConditionsValidator = new Async_Conditions_Validator();
-        var options = new ParallelOptions() { MaxDegreeOfParallelism = 10 };
-        Parallel.ForEach(Enumerable.Range(1, 10000), options, async _ =>
+        var options = new ParallelOptions() { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount) };
+        Parallel.ForEach(Enumerable.Range(1, 100000), options, async _ =>
         {
             try
             {
