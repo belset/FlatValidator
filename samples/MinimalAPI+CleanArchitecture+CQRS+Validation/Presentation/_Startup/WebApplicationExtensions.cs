@@ -35,12 +35,10 @@ public static class WebApplicationExtensions
 
         #region Swagger
 
-        _ = app.MapOpenApi("/openapi/v1.json");
-
         _ = app.UseSwagger();
         _ = app.UseSwaggerUI(c =>
             c.SwaggerEndpoint(
-                "/openapi/v1.json",
+                "/swagger/v1/swagger.json",
                 $"MinimalAPI - {CultureInfo.CurrentCulture.TextInfo.ToTitleCase(app.Environment.EnvironmentName)} - V1"));
 
         #endregion Swagger

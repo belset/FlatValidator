@@ -4,7 +4,7 @@ It is a sample template that's using an MinimalAPI with the well-known [Clean Ar
 
 ## Prerequisites
 
-The solution prepared to be built on the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), you need to install that before it will start working for you. 
+The solution prepared to be built on the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), you need to install that before it will start working for you. 
 
 ## Features 
 
@@ -104,3 +104,4 @@ The solution divided into 3 functional projects. All serve their own purpose and
 ## Support
 
 If you like this, or want to checkout my other work, please touch me on [LinkedIn](https://www.linkedin.com/in/ilya-rudenka/) or [GitHub](https://github.com/belset), and consider supporting me by sponsoring the project.
+

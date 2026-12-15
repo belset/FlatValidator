@@ -13,9 +13,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="Bogus" Version="35.6.5" />
-    <PackageReference Include="FlatValidator" Version="4.1.0" />
+    <PackageReference Include="Mapster" Version="10.0.15" />
+    <PackageReference Include="Mapster.DependencyInjection" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
   </ItemGroup>
 

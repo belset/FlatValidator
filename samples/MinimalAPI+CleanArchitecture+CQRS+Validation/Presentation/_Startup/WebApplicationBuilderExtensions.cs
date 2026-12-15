@@ -1,17 +1,13 @@
+using Application._Startup;
+using Infrastructure._Startup;
+using Microsoft.AspNetCore.Http.Json;
+using Microsoft.OpenApi;
+using Serilog;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-
-using Application._Startup;
-
-using Infrastructure._Startup;
-
-using Microsoft.AspNetCore.Http.Json;
-using Microsoft.OpenApi;
-
-using Serilog;
 
 
 namespace Presentation._Startup;
@@ -53,8 +49,7 @@ public static class WebApplicationBuilderExtensions
 
         #region Swagger
 
-        builder.Services.AddOpenApi("v1");
-
+        builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(options =>
         {
             options.SwaggerDoc("v1",
