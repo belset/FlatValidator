@@ -2,8 +2,7 @@ using Application.Common;
 using Application.Stores.Entities;
 using Application.Stores.Queries.GetStoreById;
 using Application.Stores.Queries.GetStores;
-
-using Presentation._Startup;
+using Presentation.Extensions;
 using Presentation.Filters;
 
 
@@ -13,7 +12,8 @@ public static class StoreEndpoints
 {
     public static WebApplication MapStoreEndpoints(this WebApplication app)
     {
-        var root = app.MapGroup("/api/stores").WithTags("Stores");
+        var root = app.MapGroup("/api/stores")
+            .WithTags("Stores");
 
         root.MapGet("/", async ([AsParameters] GetStoresQuery query, IQueryDispatcher dispatcher) =>
         {

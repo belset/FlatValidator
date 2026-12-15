@@ -79,21 +79,15 @@ public static class StartupExtensions
 
         services.Scan(selector =>
         {
-            selector.FromAssemblyOf<QueryDispatcher>()
-                    .AddClasses(filter =>
-                    {
-                        filter.AssignableTo(typeof(IQueryHandler<,>));
-                    })
+            selector.FromAssemblyOf<IQueryDispatcher>()
+                    .AddClasses(filter => filter.AssignableTo(typeof(IQueryHandler<,>)), publicOnly: false)
                     .AsImplementedInterfaces()
                     .WithSingletonLifetime();
         });
         services.Scan(selector =>
         {
-            selector.FromAssemblyOf<QueryDispatcher>()
-                    .AddClasses(filter =>
-                    {
-                        filter.AssignableTo(typeof(ICommandHandler<,>));
-                    })
+            selector.FromAssemblyOf<IQueryDispatcher>()
+                    .AddClasses(filter => filter.AssignableTo(typeof(ICommandHandler<,>)), publicOnly: false)
                     .AsImplementedInterfaces()
                     .WithSingletonLifetime();
         });

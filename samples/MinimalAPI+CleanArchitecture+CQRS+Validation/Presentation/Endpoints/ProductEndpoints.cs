@@ -7,8 +7,7 @@ using Application.Products.Queries.GetProductById;
 using Application.Products.Queries.GetProducts;
 
 using Microsoft.AspNetCore.Http.Extensions;
-
-using Presentation._Startup;
+using Presentation.Extensions;
 using Presentation.Filters;
 
 
@@ -18,7 +17,8 @@ public static class ProductEndpoints
 {
     public static WebApplication MapProductEndpoints(this WebApplication app)
     {
-        var root = app.MapGroup("/api/products").WithTags("Products");
+        var root = app.MapGroup("/api/products")
+            .WithTags("Products");
 
         root.MapGet("/", async ([AsParameters] GetProductsQuery query, IQueryDispatcher dispatcher) =>
         {

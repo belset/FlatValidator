@@ -2,8 +2,7 @@ using Application.Brands.Entities;
 using Application.Brands.Queries.GetBrandById;
 using Application.Brands.Queries.GetBrands;
 using Application.Common;
-
-using Presentation._Startup;
+using Presentation.Extensions;
 using Presentation.Filters;
 
 
@@ -13,7 +12,8 @@ public static class BrandEndpoints
 {
     public static WebApplication MapBrandEndpoints(this WebApplication app)
     {
-        var root = app.MapGroup("/api/brands").WithTags("Brands");
+        var root = app.MapGroup("/api/brands")
+            .WithTags("Brands");
 
         root.MapGet("/", async ([AsParameters] GetBrandsQuery query, IQueryDispatcher dispatcher) =>
         {

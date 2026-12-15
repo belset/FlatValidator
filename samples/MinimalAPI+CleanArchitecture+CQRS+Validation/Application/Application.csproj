@@ -13,10 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="FlatValidator" Version="4.1.0" />
     <PackageReference Include="FlatValidator.DependencyInjection" Version="4.1.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="11.0.1" />
     <PackageReference Include="Scrutor" Version="7.0.0" />
   </ItemGroup>
 
